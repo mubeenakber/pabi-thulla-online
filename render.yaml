@@ -1,0 +1,16 @@
+# Small, single-instance guest pilot. No paid resources or databases.
+services:
+  - type: web
+    name: pabi-thulla-pilot
+    runtime: node
+    plan: free
+    rootDir: server
+    buildCommand: npm ci --include=dev && npm run build
+    startCommand: npm start
+    healthCheckPath: /healthz
+    autoDeployTrigger: off
+    envVars:
+      - key: NODE_VERSION
+        value: 22.17.0
+      - key: HOST
+        value: 0.0.0.0

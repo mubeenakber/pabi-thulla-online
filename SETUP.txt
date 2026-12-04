@@ -1,0 +1,290 @@
+PABI THULLA â€” ONLINE SETUP AND LATER TESTING
+Prepared: 4 December 2026
+App version: 0.10.0 (Android test APK, version code 11)
+
+WHAT YOU RECEIVE
+
+1. pabi-thulla-online-v0.10.0.apk â€” install this on every Android phone.
+2. pabi-thulla-online-server-v0.10.0.zip â€” the backend source to upload to GitHub.
+3. This guide â€” keep it for when you are ready to test.
+
+You can install the APK now and keep using Start practice without internet.
+Online play starts working after you deploy the server and enter its public URL.
+No hosting account, public service or paid resource has been created for you.
+You do not need to send anyone your password, private keys or payment details.
+
+A. CREATE A PRIVATE GITHUB REPOSITORY
+
+1. Create/sign into your account at https://github.com/.
+2. Extract pabi-thulla-online-server-v0.10.0.zip on your computer.
+3. On GitHub, choose New repository. Name it pabi-thulla-online.
+4. Select Private. Create the repository.
+5. Choose Upload files (or Add file > Upload files if the repository already
+   contains a README).
+6. Upload the extracted CONTENTS, preserving folders. Do not upload only the ZIP.
+   At the top level of the repository you must have:
+
+     server/
+       package.json
+       package-lock.json
+       tsconfig.json
+       src/
+       tests/
+     shared/
+       fixtures/
+     render.yaml
+     SETUP.txt
+     .gitignore
+
+7. Commit the files to the main branch. You do not need to upload the Flutter
+   app, Android SDK, APK, node_modules, dist, work folder or any .env file.
+   The provided ZIP already excludes them.
+
+IMPORTANT: These instructions use the supplied ZIP's folder layout. If you
+previously uploaded only the CONTENTS of server/ directly to the repository
+root, Render's Root Directory must be blank instead of server. Keep the ZIP
+layout above for the simplest setup and for the included tests to find fixtures.
+
+B. DEPLOY THE FREE GAME SERVER ON RENDER
+
+1. Create/sign into your account at https://dashboard.render.com/.
+2. Choose New > Web Service. Connect your GitHub account and give Render access
+   to the private pabi-thulla-online repository.
+3. Select that repository and the main branch.
+4. Enter these values:
+
+     Name:                pabi-thulla-online (or another available name)
+     Language / Runtime:  Node
+     Root Directory:      server
+     Build Command:       npm ci --include=dev && npm run build
+     Start Command:       npm start
+     Instance / Plan:     FREE
+     Health Check Path:   /healthz
+
+5. Add these environment variables:
+
+     HOST                 0.0.0.0
+     NODE_VERSION         22.17.0
+
+   Render supplies PORT automatically. Do not set a fixed PORT unless Render
+   specifically requires it. No database URL, Supabase key, API key or Redis
+   connection is needed for this guest-room pilot.
+
+6. Disable automatic deployments for now so a code upload cannot restart an
+   active test match. Keep exactly one service instance.
+7. Check that the service instance is FREE before choosing Deploy Web Service.
+   Do not choose a paid instance, disk, database, worker, paid trial or upgrade.
+   Avoid adding a payment method. If the flow requires a charge or payment
+   method, stop and check the requirement before continuing.
+8. Wait for deployment to finish. Copy the public HTTPS address, for example:
+
+     https://pabi-thulla-online.onrender.com
+
+   This is an example; use the real address Render assigns your service.
+   You do not need to buy a domain or SSL certificate.
+
+The ZIP also contains render.yaml for the same Free service configuration.
+The manual Web Service steps above are sufficient; do not create both a manual
+service and a second Blueprint service.
+
+C. CHECK THAT THE SERVER IS RUNNING
+
+1. Open your address with /healthz added in your browser:
+
+     https://YOUR-SERVICE.onrender.com/healthz
+
+2. The expected response is:
+
+     {"status":"ok"}
+
+3. A Free service may need about a minute to wake after inactivity. Wait and
+   refresh the health page if needed. Check the Render Logs if it still fails.
+4. A healthy response confirms the process is running. The phone-to-phone
+   gameplay test below is still necessary to verify real online play.
+
+D. INSTALL AND CONNECT THE ANDROID APP
+
+1. Copy pabi-thulla-online-v0.10.0.apk to each Android phone and open it.
+2. If Android asks, allow the app you used to open the APK to install apps from
+   this source. Install the update. You can turn that permission off afterward.
+3. This is a debug-signed test APK. It supports Android 7.0/API 24 and later,
+   with arm64-v8a, armeabi-v7a and x86_64 binaries.
+4. Open Pabi Thulla > Play online with friends.
+5. Paste the BASE public HTTPS address into Game server address:
+
+     https://YOUR-SERVICE.onrender.com
+
+   Do not paste /healthz, /socket.io, the GitHub URL or the Render dashboard URL.
+   Use https://, not http:// or ws://.
+6. Tap Connect and wait for Connected. Every phone must use the same address.
+7. The address can be entered later; no APK rebuild is needed just to change it.
+   This pilot does not save the address between app sessions, so keep it handy.
+
+E. CREATE A ROOM AND PLAY FROM DIFFERENT LOCATIONS
+
+1. Private rooms have 3–7 seats. You can start with one human by enabling
+   Fill empty seats with Expert AI before starting. Every joined human must
+   still mark themselves ready; only vacant seats are filled by AI.
+2. On the host's phone, choose the player count and tap Create private room.
+3. Tap Copy room code and send that six-character code to your friends yourself.
+4. Each friend connects to the same server, enters the code and taps Join room.
+5. Every player, INCLUDING THE HOST, taps Toggle ready once. Their icon changes
+   to a check mark. Tapping it again makes them not ready.
+6. When everyone who joined is ready, the room owner taps Start game.
+   The selected seats must be full, or Expert AI filling must be enabled.
+   AI is added when you start; the table opens on all joined phones.
+7. Each player sees only their own hand. Names are assigned randomly.
+8. Each turn lasts 30 seconds, controlled by the server. A legal automatic move
+   happens if a player does not act in time. Leaving/backgrounding the app does
+   not pause the match or grant extra time.
+9. Expressions, item throws and preset chat are sent to the other players.
+   There is a two-second cooldown between social actions.
+10. At game end, use Back to room. Leave room to create/join a fresh room for
+    another match. There is no online rematch button in this pilot.
+
+F. RECONNECT AND CURRENT LIMITS
+
+- If Wi-Fi/mobile data briefly disconnects, keep the app open and wait. The same
+  in-memory guest session should reconnect to its reserved seat.
+- If you leave only the table, Return to table on the SAME room screen resumes
+  viewing it. Automatic moves continue while you are away.
+- Do not force-close the app or leave the online room screen during an active
+  match. The guest token is currently kept only in memory. App restart loses
+  it, and a room code cannot reclaim the old private hand.
+- Server restart, redeployment or shutdown clears rooms and guest sessions.
+  Players must create a new room afterward. Durable checkpoint recovery and
+  Google/email account login have not been added yet.
+- No Quick Play, persistent friend list, ads, payments
+  or production release signing is included.
+- Keep room codes among invited testers. This is an invite-only guest pilot.
+- Public hosting has not been deployed or tested from real remote phones in
+  this delivery. The backend has automated real Socket.IO client tests locally.
+
+G. LATER TEST CHECKLIST
+
+1. Install the SAME v0.10.0 APK on all phones.
+2. Confirm offline Start practice still works with internet switched off.
+3. Use one phone on Wi-Fi and another on mobile data, or invite a friend at a
+   different location. All players must enter the same public server address.
+4. Play a full three-player match, then try four through seven players.
+5. Check that hands are private, names/avatars match, and every phone shows the
+   same public table, collector, turn and final result.
+6. Let one turn expire. Check one automatic move occurs and the next turn starts.
+7. Test Thulla collection by the highest card of the leading suit; declared
+   wrong cards collected by the declarer; and end-of-match hidden violations.
+8. Test the two-player lower-last-card and face-down draw endings.
+9. Send emoji, an item and preset chat. Confirm other phones receive them.
+10. Briefly disconnect/reconnect one phone WITHOUT killing the app. Confirm its
+    seat/hand return and the timer has not reset.
+11. Test the turn tone and vibration on actual phones, with the corresponding
+    in-game settings and Android sound/haptic settings enabled.
+12. Record the APK version, player count, phone models, time, server logs and the
+    exact moves if an issue occurs. Never include passwords or guest tokens.
+
+H. TROUBLESHOOTING
+
+"Cannot reach server": Open /healthz in a browser first; wait for cold start;
+check internet; check that the address is HTTPS and contains no /healthz path;
+check the Render service logs. Choose Change server to correct an address.
+
+Build fails with "package.json not found": Root Directory is wrong. With the
+provided ZIP layout it must be server. Ensure you uploaded extracted folders,
+not just the ZIP or an extra wrapper folder.
+
+Build fails with "tsc not found": Use the build command exactly as supplied:
+npm ci --include=dev && npm run build. Commit both package.json and package-lock.json.
+
+"All players must join and be ready": Fill ALL selected seats and have everyone
+tap Toggle ready. Only the owner can start. Choose three players initially.
+
+"Room not found" or "Session expired": The server may have restarted or the
+guest session expired. Leave/reopen the online screen and create a fresh room.
+
+"Room is full" or "Game already started": An active seat cannot be taken over.
+Use your original open app session, or wait and join a fresh room.
+
+"Too many requests": Stop repeated tapping and wait ten seconds.
+
+Installation says update is incompatible: Verify you are installing our APK.
+Another signing key may have been used for the installed build. Removing that
+build would erase its local settings; do so only if you accept losing them.
+
+I. FREE HOSTING LIMITS AND REFERENCES
+
+Use Free hosting only for this small test. Render Free services can sleep after
+15 minutes without inbound traffic and take roughly a minute to wake. Render
+can restart a Free instance, which ends this memory-only pilot's rooms.
+Free instances have usage quotas; monitor the Render usage dashboard. Without
+a payment method, exhausted quotas can suspend services/builds rather than
+being billed. Do not upgrade or add payment details to bypass a limit.
+
+Reviewed 4 December 2026:
+https://render.com/docs/free
+https://render.com/docs/deploy-node-express-app
+https://render.com/docs/websocket
+
+Optional local backend check (requires Node 22.17 or later):
+Extract the server ZIP, open a terminal in its server folder, and run:
+
+  npm ci --include=dev
+  npm test
+  npm start
+
+The default local listener is 127.0.0.1:3000. The phone interface deliberately
+requires a public HTTPS endpoint; a local health check alone does not make the
+game reachable from other locations.
+
+
+J. CREATE A 64- OR 128-ENTRANT TOURNAMENT
+
+1. Install the v0.10.0 APK and deploy the v0.10.0 server ZIP. BOTH updates are
+   needed. If you previously deployed v0.9.0, replace the repository files
+   with the NEW ZIP's extracted contents, commit, and deploy the new version.
+   Finish any old games first: redeployment clears in-memory games/events.
+2. Open Play online with friends and connect to the same public HTTPS server
+   used for private rooms. Scroll down to Tournaments.
+3. Choose 64 or 128 entrants. Choose 5, 6 or 7 players per table.
+4. Tap Create tournament. Copy the tournament code using Copy tournament code
+   and share it with invited players. Tournament codes start with T and have
+   seven characters; private room codes have six characters.
+5. Friends connect to the SAME server, scroll to Tournaments, enter the code
+   in Tournament code, and tap Join tournament.
+6. Each joined human taps Ready for tournament. AI filling is enabled by
+   default. The owner can turn it off to wait for all human entrants instead.
+7. The owner taps Start tournament. If AI filling is on, every missing place
+   is filled with a clearly labelled Expert AI entrant. A single human can
+   therefore start a full 64/128-entrant test. Bots are not presented as humans.
+8. The server assigns tables. Your table opens when you have an assignment.
+   A bye advances you automatically and the lobby tells you to wait.
+9. Safe players advance after the match finishes and its violation review
+   passes them. Hidden violations disqualify an otherwise safe player.
+10. When every table in a phase finishes, a ten-second break begins. Qualified
+    players are assigned to the next phase. Return to the tournament lobby
+    using Back to room to view progress or open the next assigned table.
+11. The final awards TWO JOINT WINNERS: the first two eligible safe players
+    after the final review. AI entrants can advance and share a final win.
+12. If there are too few players to fill a 5–7-player table, some receive byes.
+    Fewer previous byes get priority, with random order among ties. Multiple
+    disqualifications can cause a rare 3/4-player final. If exactly two eligible
+    entrants remain, both win directly; fewer than two cancels the event.
+13. The lobby displays phase, completed tables, your status, human/AI counts,
+    entrant progress and both final winners. Eliminated players can stay to
+    view results or choose Leave tournament.
+14. Keep the app open. Server/app restarts still lose events/guest credentials
+    in this memory-only pilot. Active players cannot transfer their seat to a
+    different app or join midway through an event.
+
+Tournament testing to do later:
+- Start 64 entrants with 5-player tables, then 128 with 7-player tables.
+- Test one human plus Expert AI; then several real humans on different networks.
+- Confirm real human and AI counts are shown separately and every entrant name
+  is random. Confirm a joined unready human is never silently replaced by AI.
+- Check byes, phase advancement, violation review and exactly two final winners.
+- Try all table-size choices (5, 6 and 7). Watch a full event through the final.
+- Temporarily disconnect WITHOUT closing the app and check seat recovery.
+
+At most two waiting/running tournaments and 100 simultaneous tables are allowed
+by the current pilot guards. These are defensive limits, not a guarantee that a
+Free hosting instance can handle that traffic. Test real CPU/memory and network
+load before inviting a large group. Functional simulations do not establish
+public production capacity. No paid resources or upgrades are authorized.
