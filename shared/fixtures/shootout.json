@@ -1,0 +1,365 @@
+{
+  "schemaVersion": 1,
+  "drawer": 0,
+  "holder": 1,
+  "cases": [
+    {
+      "name": "lower response then lower draw wins",
+      "initialChallenge": {
+        "suit": "hearts",
+        "rank": 10
+      },
+      "steps": [
+        {
+          "type": "respond",
+          "card": {
+            "suit": "hearts",
+            "rank": 8
+          },
+          "remainingCards": 3,
+          "expected": {
+            "outcome": "continuePlaying",
+            "awaitingDraw": true,
+            "challenge": null,
+            "previousResponse": {
+              "suit": "hearts",
+              "rank": 8
+            }
+          }
+        },
+        {
+          "type": "draw",
+          "card": {
+            "suit": "hearts",
+            "rank": 6
+          },
+          "remainingCards": 2,
+          "expected": {
+            "outcome": "drawerWins",
+            "awaitingDraw": false,
+            "challenge": {
+              "suit": "hearts",
+              "rank": 6
+            },
+            "previousResponse": {
+              "suit": "hearts",
+              "rank": 8
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "higher draw permits another lower response",
+      "initialChallenge": {
+        "suit": "hearts",
+        "rank": 10
+      },
+      "steps": [
+        {
+          "type": "respond",
+          "card": {
+            "suit": "hearts",
+            "rank": 8
+          },
+          "remainingCards": 3,
+          "expected": {
+            "outcome": "continuePlaying",
+            "awaitingDraw": true,
+            "challenge": null,
+            "previousResponse": {
+              "suit": "hearts",
+              "rank": 8
+            }
+          }
+        },
+        {
+          "type": "draw",
+          "card": {
+            "suit": "hearts",
+            "rank": 11
+          },
+          "remainingCards": 2,
+          "expected": {
+            "outcome": "continuePlaying",
+            "awaitingDraw": false,
+            "challenge": {
+              "suit": "hearts",
+              "rank": 11
+            },
+            "previousResponse": {
+              "suit": "hearts",
+              "rank": 8
+            }
+          }
+        },
+        {
+          "type": "respond",
+          "card": {
+            "suit": "hearts",
+            "rank": 5
+          },
+          "remainingCards": 1,
+          "expected": {
+            "outcome": "continuePlaying",
+            "awaitingDraw": true,
+            "challenge": null,
+            "previousResponse": {
+              "suit": "hearts",
+              "rank": 5
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "different suit draw does not win",
+      "initialChallenge": {
+        "suit": "hearts",
+        "rank": 10
+      },
+      "steps": [
+        {
+          "type": "respond",
+          "card": {
+            "suit": "hearts",
+            "rank": 8
+          },
+          "remainingCards": 3,
+          "expected": {
+            "outcome": "continuePlaying",
+            "awaitingDraw": true,
+            "challenge": null,
+            "previousResponse": {
+              "suit": "hearts",
+              "rank": 8
+            }
+          }
+        },
+        {
+          "type": "draw",
+          "card": {
+            "suit": "spades",
+            "rank": 2
+          },
+          "remainingCards": 2,
+          "expected": {
+            "outcome": "continuePlaying",
+            "awaitingDraw": false,
+            "challenge": {
+              "suit": "spades",
+              "rank": 2
+            },
+            "previousResponse": {
+              "suit": "hearts",
+              "rank": 8
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "off suit response gives Thulla",
+      "initialChallenge": {
+        "suit": "hearts",
+        "rank": 10
+      },
+      "steps": [
+        {
+          "type": "respond",
+          "card": {
+            "suit": "clubs",
+            "rank": 14
+          },
+          "remainingCards": 3,
+          "expected": {
+            "outcome": "thulla",
+            "awaitingDraw": false,
+            "challenge": {
+              "suit": "hearts",
+              "rank": 10
+            },
+            "previousResponse": null
+          }
+        }
+      ]
+    },
+    {
+      "name": "higher response gives Thulla",
+      "initialChallenge": {
+        "suit": "hearts",
+        "rank": 10
+      },
+      "steps": [
+        {
+          "type": "respond",
+          "card": {
+            "suit": "hearts",
+            "rank": 12
+          },
+          "remainingCards": 3,
+          "expected": {
+            "outcome": "thulla",
+            "awaitingDraw": false,
+            "challenge": {
+              "suit": "hearts",
+              "rank": 10
+            },
+            "previousResponse": null
+          }
+        }
+      ]
+    },
+    {
+      "name": "last drawn higher card wins for holder",
+      "initialChallenge": {
+        "suit": "hearts",
+        "rank": 10
+      },
+      "steps": [
+        {
+          "type": "respond",
+          "card": {
+            "suit": "hearts",
+            "rank": 8
+          },
+          "remainingCards": 1,
+          "expected": {
+            "outcome": "continuePlaying",
+            "awaitingDraw": true,
+            "challenge": null,
+            "previousResponse": {
+              "suit": "hearts",
+              "rank": 8
+            }
+          }
+        },
+        {
+          "type": "draw",
+          "card": {
+            "suit": "hearts",
+            "rank": 9
+          },
+          "remainingCards": 0,
+          "expected": {
+            "outcome": "holderWins",
+            "awaitingDraw": false,
+            "challenge": {
+              "suit": "hearts",
+              "rank": 9
+            },
+            "previousResponse": {
+              "suit": "hearts",
+              "rank": 8
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "last drawn lower card wins for drawer",
+      "initialChallenge": {
+        "suit": "hearts",
+        "rank": 10
+      },
+      "steps": [
+        {
+          "type": "respond",
+          "card": {
+            "suit": "hearts",
+            "rank": 8
+          },
+          "remainingCards": 1,
+          "expected": {
+            "outcome": "continuePlaying",
+            "awaitingDraw": true,
+            "challenge": null,
+            "previousResponse": {
+              "suit": "hearts",
+              "rank": 8
+            }
+          }
+        },
+        {
+          "type": "draw",
+          "card": {
+            "suit": "hearts",
+            "rank": 7
+          },
+          "remainingCards": 0,
+          "expected": {
+            "outcome": "drawerWins",
+            "awaitingDraw": false,
+            "challenge": {
+              "suit": "hearts",
+              "rank": 7
+            },
+            "previousResponse": {
+              "suit": "hearts",
+              "rank": 8
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "lower last response wins immediately for holder",
+      "initialChallenge": {
+        "suit": "hearts",
+        "rank": 10
+      },
+      "steps": [
+        {
+          "type": "respond",
+          "card": {
+            "suit": "hearts",
+            "rank": 8
+          },
+          "remainingCards": 0,
+          "expected": {
+            "outcome": "holderWins",
+            "awaitingDraw": true,
+            "challenge": null,
+            "previousResponse": {
+              "suit": "hearts",
+              "rank": 8
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "draw rejected while response is required",
+      "initialChallenge": {
+        "suit": "hearts",
+        "rank": 10
+      },
+      "steps": [
+        {
+          "type": "draw",
+          "card": {
+            "suit": "hearts",
+            "rank": 4
+          },
+          "remainingCards": 2,
+          "error": "A response is required before drawing."
+        }
+      ]
+    },
+    {
+      "name": "response rejected before draw",
+      "initialChallenge": null,
+      "steps": [
+        {
+          "type": "respond",
+          "card": {
+            "suit": "hearts",
+            "rank": 8
+          },
+          "remainingCards": 2,
+          "error": "A card must be drawn before responding."
+        }
+      ]
+    }
+  ]
+}
